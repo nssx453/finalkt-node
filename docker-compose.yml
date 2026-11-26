@@ -3,19 +3,23 @@ services:
     build: .
     ports:
       - "3000:3000"
-    env_file:
-      - .env
+    environment:
+      DATABASE_URL: postgresql://postgres:postgres@db:5432/snaildb?schema=public
+      REDIS_URL: redis://redis:6379
+      JWT_ACCESS_SECRET: super_secret_access_key_change_me
+      JWT_REFRESH_SECRET: super_secret_refresh_key_change_me
+      PORT: 3000
     depends_on:
       db:
         condition: service_healthy
       redis:
         condition: service_healthy
-    command: sh -c "npx prisma migrate deploy && npm start"
+    command: sh -c "npx prisma migrate deploy && node src/app.js"
 
   db:
     image: postgres:16-alpine
     environment:
-      POSTGRES_DB: snails
+      POSTGRES_DB: snaildb
       POSTGRES_USER: postgres
       POSTGRES_PASSWORD: postgres
     ports:

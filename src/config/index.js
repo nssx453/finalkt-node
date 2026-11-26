@@ -1,4 +1,11 @@
-require("dotenv").config();
+const path = require("path");
+
+require("dotenv").config({
+    path:
+        process.env.NODE_ENV === "test"
+            ? path.resolve(__dirname, "../../.env.test")
+            : path.resolve(__dirname, "../../.env")
+});
 
 const required = ["DATABASE_URL", "JWT_ACCESS_SECRET", "JWT_REFRESH_SECRET"];
 for (const name of required) {

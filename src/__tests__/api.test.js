@@ -1,3 +1,4 @@
+require("./setup");
 const request = require("supertest");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
@@ -6,7 +7,7 @@ const prisma = require("../db");
 
 beforeEach(async () => {
     await prisma.vote.deleteMany();
-    await prisma.competitionRoute.deleteMany();
+    await prisma.participation.deleteMany();
     await prisma.stop.deleteMany();
     await prisma.route.deleteMany();
     await prisma.snail.deleteMany();
@@ -20,17 +21,11 @@ afterAll(async () => {
 
 async function createUser(email) {
     const password = await bcrypt.hash("password123", 10);
-
-    return prisma.user.create({
-        data: { email, password }
-    });
+    return prisma.user.create({ data: { email, password } });
 }
 
 function makeToken(user) {
-    return jwt.sign(
-        { sub: user.id, role: user.role },
-        process.env.JWT_ACCESS_SECRET
-    );
+    return jwt.sign({ sub: user.id, role: user.role }, process.env.JWT_ACCESS_SECRET);
 }
 
 test("регистрация пользователя", async () => {
@@ -73,10 +68,7 @@ test("логин с неправильным паролем запрещён", a
 });
 
 test("нельзя создать улитку без токена", async () => {
-    const response = await request(app)
-        .post("/api/snails")
-        .send({ name: "Листик" });
-
+    const response = await request(app).post("/api/snails").send({ name: "Листик" });
     expect(response.status).toBe(401);
 });
 
@@ -103,8 +95,7 @@ test("список улиток поддерживает пагинацию", as
         ]
     });
 
-    const response = await request(app)
-        .get("/api/snails?page=1&limit=1");
+    const response = await request(app).get("/api/snails?page=1&limit=1");
 
     expect(response.status).toBe(200);
     expect(response.body.data).toHaveLength(1);
