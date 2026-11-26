@@ -1,0 +1,116 @@
+generator client {
+    provider = "prisma-client-js"
+}
+
+datasource db {
+    provider = "postgresql"
+    url      = env("DATABASE_URL")
+}
+
+enum Role {
+    USER
+    ADMIN
+}
+
+enum CompetitionStatus {
+    DRAFT
+    ACTIVE
+    FINISHED
+}
+
+model User {
+    id           Int           @id @default(autoincrement())
+    email        String        @unique
+    password     String
+    role         Role          @default(USER)
+    snails       Snail[]
+    routes       Route[]
+    votes        Vote[]
+    refreshToken RefreshToken?
+    createdAt    DateTime      @default(now())
+}
+
+model RefreshToken {
+    id        Int      @id @default(autoincrement())
+    userId    Int      @unique
+    tokenHash String
+    expiresAt DateTime
+    user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Snail {
+    id          Int      @id @default(autoincrement())
+    name        String
+    description String?
+    ownerId     Int
+    owner       User     @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+    routes      Route[]
+    createdAt   DateTime @default(now())
+
+    @@index([ownerId])
+}
+
+model Route {
+    id             Int             @id @default(autoincrement())
+    title          String
+    description    String?
+    snailId        Int
+    authorId       Int
+    snail          Snail           @relation(fields: [snailId], references: [id], onDelete: Cascade)
+    author         User            @relation(fields: [authorId], references: [id], onDelete: Cascade)
+    stops          Stop[]
+    participations Participation[]
+    votes          Vote[]
+    createdAt      DateTime        @default(now())
+
+    @@index([snailId])
+    @@index([authorId])
+}
+
+model Stop {
+    id          Int     @id @default(autoincrement())
+    order       Int
+    name        String
+    description String?
+    routeId     Int
+    route       Route   @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+    @@unique([routeId, order])
+}
+
+model Competition {
+    id             Int               @id @default(autoincrement())
+    title          String
+    theme          String?
+    status         CompetitionStatus @default(DRAFT)
+    startsAt       DateTime
+    endsAt         DateTime
+    participations Participation[]
+    votes          Vote[]
+    createdAt      DateTime          @default(now())
+}
+
+model Participation {
+    id            Int         @id @default(autoincrement())
+    competitionId Int
+    routeId       Int
+    competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+    route         Route       @relation(fields: [routeId], references: [id], onDelete: Cascade)
+
+    @@unique([competitionId, routeId])
+}
+
+model Vote {
+    id            Int         @id @default(autoincrement())
+    userId        Int
+    competitionId Int
+    routeId       Int
+    value         Int         @default(1) // можно расширить под рейтинг
+    user          User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+    competition   Competition @relation(fields: [competitionId], references: [id], onDelete: Cascade)
+    route         Route       @relation(fields: [routeId], references: [id], onDelete: Cascade)
+    createdAt     DateTime    @default(now())
+
+    @@unique([userId, competitionId, routeId])
+    @@index([competitionId, routeId])
+}
