@@ -32,9 +32,10 @@ app.use((req, res, next) => {
 app.use(errorHandler);
 
 if (require.main === module) {
-    app.listen(config.port, () => {
-        console.log(`Server on http://localhost:${config.port}`);
-        console.log(`Swagger: http://localhost:${config.port}/api/docs`);
+    const port = process.env.PORT || config.port;
+    app.listen(port, "0.0.0.0", () => {
+        console.log(`Server on http://0.0.0.0:${port}`);
+        console.log(`Swagger: http://0.0.0.0:${port}/api/docs`);
     });
 }
 
