@@ -31,12 +31,4 @@ app.use((req, res, next) => {
 
 app.use(errorHandler);
 
-if (require.main === module) {
-    const port = process.env.PORT || config.port;
-    app.listen(port, "0.0.0.0", () => {
-        console.log(`Server on http://0.0.0.0:${port}`);
-        console.log(`Swagger: http://0.0.0.0:${port}/api/docs`);
-    });
-}
-
 module.exports = app;
